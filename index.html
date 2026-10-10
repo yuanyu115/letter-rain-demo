@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字母雨：英文打字學習軟體雛型</title>
+<style>
+  :root {
+    --navy: #1f2a44;
+    --paper: #f6f4ee;
+    --card: #ffffff;
+    --line: #e0dccf;
+    --teal: #17707a;
+    --amber: #e9b44c;
+    --muted: #4a5568;
+    --danger: #a1332e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--navy); line-height: 1.6;
+         font-family: system-ui, "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: clamp(28px, 5vw, 42px); margin: 6px 0 4px; line-height: 1.25; }
+  h2 { font-size: 24px; margin: 0 0 10px; }
+  h3 { font-size: 20px; margin: 0 0 6px; }
+  p { margin: 8px 0; }
+  .eyebrow { font-size: 14px; letter-spacing: .12em; color: var(--teal); font-weight: 700; margin: 0; }
+  .lead { font-size: 18px; color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  .btn { display: inline-block; padding: 10px 22px; border-radius: 12px; border: 2px solid var(--teal);
+         background: var(--teal); color: #fff; font-weight: 700; }
+  .btn.secondary { background: #fff; color: var(--teal); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #b16b35; outline-offset: 3px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 20px;
+          display: flex; flex-direction: column; gap: 6px; }
+  .card .tag { font-size: 14px; font-weight: 700; color: var(--teal); }
+  .card .stars { font-size: 24px; letter-spacing: 2px; color: #b8860b; }
+  .card .note { font-size: 15px; color: var(--muted); flex: 1; }
+  .panel { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 18px; margin: 16px 0; }
+  .hud { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .hud span { background: #edf1e9; border-radius: 10px; padding: 6px 14px; font-size: 16px; }
+  .hud b { font-size: 22px; }
+  .sky { position: relative; height: 340px; overflow: hidden; border-radius: 18px;
+         background: linear-gradient(#27406b, #7fb0c9 70%, #cfe6e8); border-bottom: 14px solid #2f6b57; }
+  .sky .hint { position: absolute; top: 12px; left: 16px; right: 16px; color: #fff; font-size: 15px; text-shadow: 0 1px 2px #0006; }
+  .sky .overlay { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff;
+                  font-size: 22px; font-weight: 700; text-shadow: 0 1px 3px #0008; padding: 20px; }
+  .drop { position: absolute; top: 0; width: 64px; height: 64px; margin-left: -32px; display: grid; place-items: center;
+          border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b8ecf5, #2b86c5);
+          color: #fff; font-size: 34px; font-weight: 800; text-transform: uppercase;
+          box-shadow: 0 4px 0 #1b5f8f; will-change: transform; }
+  .drop.caught { animation: pop .3s ease-out forwards; }
+  .drop.splash { background: radial-gradient(circle at 35% 30%, #e7b0a8, #a1332e); box-shadow: 0 4px 0 #6e2420; }
+  @keyframes pop { to { transform: translateY(var(--y)) scale(1.8); opacity: 0; } }
+  .kbwrap { overflow-x: auto; padding: 12px 0 4px; }
+  .keyboard { min-width: 600px; max-width: 760px; margin: 0 auto; background: #d5ddd5; padding: 12px; border-radius: 16px; }
+  .keyrow { display: flex; justify-content: center; gap: 6px; margin: 6px 0; }
+  .key { width: 48px; height: 46px; border-radius: 8px; border: 1px solid #98ad9e; border-bottom-width: 4px;
+         background: #f9faf4; color: #445a50; font-size: 19px; font-weight: 700; text-transform: uppercase; padding: 0; }
+  .key.practice { background: #f1d9a5; color: #3b2b0a; }
+  .key.lit { background: var(--danger); color: #fff; border-color: #682a28; box-shadow: 0 0 0 3px #f1d6bc; transform: translateY(-2px); }
+  .key.wrong { animation: shake .25s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 12px 0 4px; }
+  .controls label { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  input[type=range] { width: 200px; accent-color: var(--teal); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: #f4efe0; }
+  .bigstars { font-size: 44px; letter-spacing: 6px; color: #b8860b; margin: 4px 0; }
+  .status { min-height: 1.6em; font-size: 17px; font-weight: 700; }
+  .muted { color: var(--muted); }
+  .small { font-size: 15px; }
+  details { background: #eef0e8; border-radius: 14px; padding: 14px 18px; margin-top: 24px; }
+  summary { cursor: pointer; font-weight: 700; }
+  [hidden] { display: none !important; }
+  footer { margin-top: 28px; font-size: 15px; color: var(--muted); }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">期末作品提案　雛型</p>
+  <h1>字母雨</h1>
+  <p class="lead">英文字母像雨滴從天上落下，在落地前按下對應的按鍵，把雨滴接住。</p>
+
+  <section id="menu" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">選擇關卡</h2>
+    <p class="muted">請用實體鍵盤，並把輸入法切換成英文。沒有鍵盤時，可以點畫面上的按鍵。</p>
+    <div class="cards" id="levelCards"></div>
+    <div class="controls">
+      <button class="btn secondary" id="unlockAll" type="button">解鎖全部關卡（示範用）</button>
+      <button class="btn secondary" id="clearData" type="button">清除紀錄</button>
+    </div>
+  </section>
+
+  <section id="game" hidden aria-labelledby="gameTitle">
+    <h2 id="gameTitle">關卡</h2>
+    <div class="hud" aria-label="本回合數據">
+      <span>第 <b id="hudQ">0</b> / 10 題</span>
+      <span>答對 <b id="hudScore">0</b></span>
+      <span>落地 <b id="hudLand">0</b></span>
+      <span>按錯 <b id="hudWrong">0</b></span>
+      <span>目前秒數 <b id="hudSec">-</b></span>
+    </div>
+    <div class="sky" id="sky">
+      <div class="hint">落地前，按下對應的英文字母</div>
+      <div class="overlay" id="skyOverlay"></div>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="kbwrap"><div class="keyboard" id="keyboard"></div></div>
+    <div class="controls">
+      <label for="speed">每個字母掉落秒數（起始）
+        <input id="speed" type="range" min="5" max="14" step="1" value="12">
+        <b id="speedVal">12</b> 秒
+      </label>
+      <button class="btn" id="startBtn" type="button">開始本回合</button>
+      <button class="btn secondary" id="pauseBtn" type="button" hidden>暫停</button>
+      <button class="btn secondary" id="backBtn" type="button">回到選關</button>
+    </div>
+  </section>
+
+  <section id="result" class="panel" hidden aria-labelledby="resultTitle">
+    <h2 id="resultTitle">回合結果</h2>
+    <div class="bigstars" id="resStars" aria-label=""></div>
+    <p id="resMsg" class="status"></p>
+    <table>
+      <tr><th>得分（答對）</th><th>落地數</th><th>按錯次數</th><th>正確率</th><th>平均反應秒數</th></tr>
+      <tr id="resRow"></tr>
+    </table>
+    <h3 style="margin-top:18px">這一關的歷次回合（比較進步）</h3>
+    <table id="histTable"></table>
+    <div class="controls">
+      <button class="btn" id="againBtn" type="button">再玩一次這一關</button>
+      <button class="btn secondary" id="nextBtn" type="button">下一關</button>
+      <button class="btn secondary" id="menuBtn" type="button">回到選關</button>
+    </div>
+  </section>
+
+  <details>
+    <summary>關於這個雛型（對照提案六項）</summary>
+    <p><b>1 教學方式：</b>畫面有鍵盤圖，要按的鍵會亮起；先練左手 ASDF 四個鍵，再擴大到十個鍵；掉落秒數可以調整，第 3 關會逐步加快。</p>
+    <p><b>2 檢驗方式：</b>一回合十題，記錄答對、落地、按錯、正確率與平均反應秒數；同一關的歷次回合並排顯示，可以比較有沒有進步。</p>
+    <p><b>3 關卡設計：</b>三個關卡與星等。</p>
+    <p><b>4 遊戲主題：</b>字母雨。</p>
+    <p><b>暫定的數字（還沒有同學試玩資料）：</b>通過門檻為正確率 70%；星等為完成一回合 1 星、正確率 70% 以上 2 星、90% 以上 3 星；第 3 關每答對 3 題縮短 1 秒、最快 3 秒（這個加速做法取自第三週講義的示範）。這些數字之後要依試玩回饋調整。</p>
+    <p class="small muted">正確率的算法是答對題數除以 10。因為每題不是答對就是落地，所以「落地數越少」和「正確率越高」是同一件事；按錯次數另外計算，不影響正確率。</p>
+    <p class="small muted">紀錄只存在這個瀏覽器裡，不會傳到任何地方。</p>
+  </details>
+
+  <footer>學號 u11517041　數位科技概論　期末作品提案雛型</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- 暫定參數（數字都集中在這裡，之後依試玩回饋調整） ----
+  var TOTAL = 10;          // 一回合題數
+  var PASS = 0.7;          // 通過門檻（暫定）
+  var STAR2 = 0.7;         // 2 星門檻（暫定）
+  var STAR3 = 0.9;         // 3 星門檻（暫定）
+  var ACCEL_EVERY = 3;     // 第 3 關：每答對幾題縮短 1 秒（取自第三週講義示範）
+  var MIN_SEC = 3;         // 最快每字 3 秒
+  var BETWEEN_MS = 700;    // 題與題之間的停頓
+  var STORE_KEY = 'letterRainRounds.v1';
+  var UNLOCK_KEY = 'letterRainUnlockAll.v1';
+
+  var LEVELS = [
+    { id: 1, name: '第 1 關：左手 ASDF', keys: 'asdf', base: 12, accel: false,
+      note: '只有 A S D F 四個鍵，字母慢慢掉，適合第一次練習。' },
+    { id: 2, name: '第 2 關：十鍵・慢速', keys: 'asdfghjkl;', base: 12, accel: false,
+      note: '加入 G H J K L 和分號，左右手都用到，先求按得準。' },
+    { id: 3, name: '第 3 關：十鍵・漸進加速', keys: 'asdfghjkl;', base: 8, accel: true,
+      note: '答對越多，字母掉得越快（最快 3 秒）。' }
+  ];
+  var ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---- 紀錄（localStorage 可能不能用，要能正常運作） ----
+  var memRounds = [];
+  var memUnlockAll = false;
+  function loadRounds() {
+    try { var s = localStorage.getItem(STORE_KEY); if (s) { var a = JSON.parse(s); if (Array.isArray(a)) return a; } } catch (e) {}
+    return memRounds;
+  }
+  function saveRounds(a) {
+    memRounds = a;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function getUnlockAll() {
+    try { if (localStorage.getItem(UNLOCK_KEY) === '1') return true; } catch (e) {}
+    return memUnlockAll;
+  }
+  function setUnlockAll(v) {
+    memUnlockAll = v;
+    try { if (v) localStorage.setItem(UNLOCK_KEY, '1'); else localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+  }
+
+  function bestStars(levelId) {
+    var best = 0;
+    loadRounds().forEach(function (r) { if (r.level === levelId && r.stars > best) best = r.stars; });
+    return best;
+  }
+  function passedLevel(levelId) {
+    return loadRounds().some(function (r) { return r.level === levelId && r.acc >= PASS; });
+  }
+  function unlocked(levelId) {
+    if (levelId === 1 || getUnlockAll()) return true;
+    return passedLevel(levelId - 1);
+  }
+  function starText(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
+
+  // ---- 選關畫面 ----
+  function renderMenu() {
+    var box = $('levelCards');
+    box.innerHTML = '';
+    LEVELS.forEach(function (lv) {
+      var ok = unlocked(lv.id);
+      var best = bestStars(lv.id);
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML =
+        '<span class="tag">' + (lv.accel ? '十鍵・漸進加速' : (lv.keys.length === 4 ? '四個鍵' : '十個鍵')) + '</span>' +
+        '<h3></h3><p class="note"></p>' +
+        '<div class="stars" aria-label="最佳星等"></div>' +
+        '<button class="btn" type="button"></button>';
+      card.querySelector('h3').textContent = lv.name;
+      card.querySelector('.note').textContent = lv.note;
+      card.querySelector('.stars').textContent = starText(best);
+      card.querySelector('.stars').setAttribute('aria-label', '最佳星等 ' + best + ' 顆星');
+      var b = card.querySelector('button');
+      b.textContent = ok ? '開始這一關' : '未解鎖（上一關正確率達 70%）';
+      b.disabled = !ok;
+      b.addEventListener('click', function () { openLevel(lv.id); });
+      box.appendChild(card);
+    });
+  }
+
+  // ---- 鍵盤圖 ----
+  var keyEls = {};
+  function buildKeyboard(level) {
+    var kb = $('keyboard');
+    kb.innerHTML = '';
+    keyEls = {};
+    ROWS.forEach(function (row) {
+      var r = document.createElement('div');
+      r.className = 'keyrow';
+      row.split('').forEach(function (ch) {
+        var k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'key' + (level.keys.indexOf(ch) >= 0 ? ' practice' : '');
+        k.textContent = ch;
+        k.setAttribute('aria-label', ch === ';' ? '分號' : ch.toUpperCase());
+        k.addEventListener('click', function () { handleKey(ch); });
+        keyEls[ch] = k;
+        r.appendChild(k);
+      });
+      kb.appendChild(r);
+    });
+  }
+  function lightKey(ch) {
+    Object.keys(keyEls).forEach(function (c) { keyEls[c].classList.remove('lit'); });
+    if (ch && keyEls[ch]) keyEls[ch].classList.add('lit');
+  }
+
+  // ---- 遊戲狀態 ----
+  var level = null;
+  var phase = 'idle';     // idle | ready | playing | between | paused
+  var prevPhase = '';
+  var baseSec = 12;
+  var qIndex = 0, correct = 0, landed = 0, wrong = 0, reactions = [];
+  var target = '', lastTarget = '';
+  var drop = null, qStart = 0, dur = 12, betweenUntil = 0, pausedAt = 0;
+  var rafId = 0;
+
+  function setStatus(t) { $('status').textContent = t; }
+  function updateHud() {
+    $('hudQ').textContent = qIndex;
+    $('hudScore').textContent = correct;
+    $('hudLand').textContent = landed;
+    $('hudWrong').textContent = wrong;
+    $('hudSec').textContent = (phase === 'playing' || phase === 'between' || phase === 'paused') ? dur : '-';
+  }
+  function show(id) { ['menu', 'game', 'result'].forEach(function (s) { $(s).hidden = (s !== id); }); }
+
+  function openLevel(id) {
+    level = LEVELS.filter(function (l) { return l.id === id; })[0];
+    stopLoop();
+    clearDrop();
+    phase = 'ready';
+    $('gameTitle').textContent = level.name;
+    buildKeyboard(level);
+    lightKey('');
+    var sp = $('speed');
+    sp.disabled = false;
+    sp.value = level.base;
+    $('speedVal').textContent = level.base;
+    $('startBtn').hidden = false;
+    $('pauseBtn').hidden = true;
+    qIndex = 0; correct = 0; landed = 0; wrong = 0; reactions = [];
+    dur = level.base;
+    updateHud();
+    $('skyOverlay').textContent = '按「開始本回合」，字母就會開始落下';
+    setStatus('');
+    show('game');
+    $('startBtn').focus();
+  }
+
+  function clearDrop() {
+    if (drop && drop.parentNode) drop.parentNode.removeChild(drop);
+    drop = null;
+  }
+
+  function startRound() {
+    if (phase !== 'ready') return;
+    baseSec = Number($('speed').value);
+    $('speed').disabled = true;
+    $('startBtn').hidden = true;
+    $('pauseBtn').hidden = false;
+    $('pauseBtn').textContent = '暫停';
+    $('skyOverlay').textContent = '';
+    qIndex = 0; correct = 0; landed = 0; wrong = 0; reactions = []; lastTarget = '';
+    dur = baseSec;
+    phase = 'between';
+    betweenUntil = performance.now() + 500;
+    setStatus('準備好，字母要落下了');
+    updateHud();
+    startLoop();
+  }
+
+  function currentDuration() {
+    if (level.accel) return Math.max(MIN_SEC, baseSec - Math.floor(correct / ACCEL_EVERY));
+    return baseSec;
+  }
+
+  function nextQuestion(now) {
+    if (qIndex >= TOTAL) { finishRound(); return; }
+    qIndex++;
+    var pool = level.keys.split('');
+    var ch;
+    do { ch = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && ch === lastTarget);
+    lastTarget = ch;
+    target = ch;
+    dur = currentDuration();
+    clearDrop();
+    drop = document.createElement('div');
+    drop.className = 'drop';
+    drop.textContent = ch;
+    drop.setAttribute('data-target', ch);
+    var lane = Math.floor(Math.random() * 10);
+    drop.style.left = ((lane + 0.5) * 10) + '%';
+    $('sky').appendChild(drop);
+    qStart = now;
+    phase = 'playing';
+    lightKey(ch);
+    updateHud();
+  }
+
+  function groundY() { return $('sky').clientHeight - 64; }
+
+  function tick(now) {
+    rafId = requestAnimationFrame(tick);
+    if (phase === 'paused') return;
+    if (phase === 'between') {
+      if (now >= betweenUntil) nextQuestion(now);
+      return;
+    }
+    if (phase === 'playing' && drop) {
+      var p = (now - qStart) / 1000 / dur;
+      if (p >= 1) {
+        landed++;
+        drop.style.transform = 'translateY(' + groundY() + 'px)';
+        drop.classList.add('splash');
+        setStatus('落地了：' + target.toUpperCase() + '（沒接到）');
+        lightKey('');
+        phase = 'between';
+        betweenUntil = now + BETWEEN_MS;
+        updateHud();
+      } else {
+        drop.style.transform = 'translateY(' + (p * groundY()) + 'px)';
+      }
+    }
+  }
+  function startLoop() { stopLoop(); rafId = requestAnimationFrame(tick); }
+  function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+
+  function handleKey(ch) {
+    if (phase !== 'playing') return;
+    if (ch === target) {
+      var now = performance.now();
+      reactions.push((now - qStart) / 1000);
+      correct++;
+      var y = drop ? (drop.style.transform.match(/translateY\(([\d.]+)px\)/) || [0, 0])[1] : 0;
+      drop.style.setProperty('--y', y + 'px');
+      drop.classList.add('caught');
+      setStatus('接住了：' + ch.toUpperCase());
+      lightKey('');
+      phase = 'between';
+      betweenUntil = now + BETWEEN_MS;
+    } else {
+      wrong++;
+      if (keyEls[ch]) {
+        keyEls[ch].classList.remove('wrong');
+        void keyEls[ch].offsetWidth;
+        keyEls[ch].classList.add('wrong');
+      }
+      setStatus('按錯了：' + ch.toUpperCase() + '（字母還在掉）');
+    }
+    updateHud();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (phase !== 'playing') return;
+    if (e.key === 'Process' || e.key === 'Unidentified') {
+      setStatus('輸入法好像不是英文，請切換成英文輸入');
+      return;
+    }
+    if (e.key.length !== 1) return;
+    var ch = e.key.toLowerCase();
+    if (!/^[a-z;]$/.test(ch)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    handleKey(ch);
+  });
+
+  $('pauseBtn').addEventListener('click', function () {
+    if (phase === 'paused') {
+      var d = performance.now() - pausedAt;
+      qStart += d; betweenUntil += d;
+      phase = prevPhase;
+      $('pauseBtn').textContent = '暫停';
+      $('skyOverlay').textContent = '';
+      setStatus('繼續');
+    } else if (phase === 'playing' || phase === 'between') {
+      prevPhase = phase;
+      pausedAt = performance.now();
+      phase = 'paused';
+      $('pauseBtn').textContent = '繼續';
+      $('skyOverlay').textContent = '已暫停';
+      setStatus('已暫停');
+    }
+  });
+
+  function finishRound() {
+    stopLoop();
+    clearDrop();
+    lightKey('');
+    phase = 'idle';
+    var acc = correct / TOTAL;
+    var avg = reactions.length ? reactions.reduce(function (a, b) { return a + b; }, 0) / reactions.length : null;
+    var stars = acc >= STAR3 ? 3 : (acc >= STAR2 ? 2 : 1);
+    var rec = { level: level.id, ts: Date.now(), correct: correct, landed: landed, wrong: wrong,
+                acc: acc, avg: avg, stars: stars, baseSec: baseSec };
+    var all = loadRounds().slice();
+    all.push(rec);
+    if (all.length > 200) all = all.slice(all.length - 200);
+    saveRounds(all);
+
+    $('resultTitle').textContent = level.name + '　回合結果';
+    $('resStars').textContent = starText(stars);
+    $('resStars').setAttribute('aria-label', stars + ' 顆星');
+    var passed = acc >= PASS;
+    var msg = passed ? '正確率達到 70%，通過這一關。' : '正確率還沒到 70%，再練一次就會更熟。';
+    if (passed && level.id < LEVELS.length) msg += ' 下一關已解鎖。';
+    $('resMsg').textContent = msg;
+    $('resRow').innerHTML = '<td>' + correct + ' / ' + TOTAL + '</td><td>' + landed + '</td><td>' + wrong +
+      '</td><td>' + Math.round(acc * 100) + '%</td><td>' + (avg === null ? '—' : avg.toFixed(2) + ' 秒') + '</td>';
+    renderHistory();
+    $('nextBtn').hidden = !(level.id < LEVELS.length && unlocked(level.id + 1));
+    show('result');
+    $('againBtn').focus();
+  }
+
+  function renderHistory() {
+    var rows = loadRounds().filter(function (r) { return r.level === level.id; });
+    var html = '<tr><th>回合</th><th>起始秒數</th><th>答對</th><th>落地</th><th>按錯</th><th>正確率</th><th>平均反應</th><th>星等</th></tr>';
+    var start = Math.max(0, rows.length - 8);
+    for (var i = start; i < rows.length; i++) {
+      var r = rows[i];
+      html += '<tr><td>第 ' + (i + 1) + ' 回合</td><td>' + r.baseSec + '</td><td>' + r.correct + '</td><td>' + r.landed +
+        '</td><td>' + r.wrong + '</td><td>' + Math.round(r.acc * 100) + '%</td><td>' +
+        (r.avg === null ? '—' : r.avg.toFixed(2) + ' 秒') + '</td><td>' + starText(r.stars) + '</td></tr>';
+    }
+    $('histTable').innerHTML = html;
+  }
+
+  // ---- 按鈕 ----
+  $('speed').addEventListener('input', function () { $('speedVal').textContent = $('speed').value; });
+  $('startBtn').addEventListener('click', startRound);
+  $('backBtn').addEventListener('click', function () { stopLoop(); clearDrop(); phase = 'idle'; renderMenu(); show('menu'); });
+  $('menuBtn').addEventListener('click', function () { renderMenu(); show('menu'); });
+  $('againBtn').addEventListener('click', function () { openLevel(level.id); });
+  $('nextBtn').addEventListener('click', function () { openLevel(level.id + 1); });
+  $('unlockAll').addEventListener('click', function () { setUnlockAll(true); renderMenu(); });
+  var clearArmed = false;
+  $('clearData').addEventListener('click', function () {
+    if (!clearArmed) { clearArmed = true; $('clearData').textContent = '再按一次確認清除'; return; }
+    clearArmed = false;
+    $('clearData').textContent = '清除紀錄';
+    saveRounds([]); setUnlockAll(false); renderMenu();
+  });
+
+  renderMenu();
+  show('menu');
+})();
+</script>
+</body>
+</html>
