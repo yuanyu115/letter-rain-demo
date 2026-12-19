@@ -107,24 +107,6 @@
     <h2 id="menuTitle">選擇關卡</h2>
     <p class="muted">請用實體鍵盤，並把輸入法切換成英文。沒有鍵盤時，可以點畫面上的按鍵。</p>
     <div class="cards" id="levelCards"></div>
-    <div class="duo">
-      <div class="panel">
-        <h3>練習代號</h3>
-        <p class="small muted">雲端紀錄用代號辨認你。請用匿名代號（例如 rain07），不要用真實姓名或學號。</p>
-        <div class="controls">
-          <label for="playerInput">代號 <input id="playerInput" type="text" maxlength="20" autocomplete="off"></label>
-          <button class="btn" id="savePlayer" type="button">使用這個代號</button>
-        </div>
-        <p class="status" id="playerMsg" role="status" aria-live="polite"></p>
-      </div>
-      <div class="panel">
-        <h3>我的雲端紀錄</h3>
-        <p class="small muted" id="cloudInfo"></p>
-        <div class="controls"><button class="btn secondary" id="loadCloud" type="button">讀取我的紀錄</button></div>
-        <p class="status" id="cloudMsg" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-    <div class="scroll"><table id="cloudTable" hidden></table></div>
     <div class="controls">
       <button class="btn secondary" id="unlockAll" type="button">解鎖全部關卡（示範用）</button>
       <button class="btn secondary" id="clearData" type="button">清除這台電腦的紀錄</button>
@@ -167,13 +149,9 @@
     </table>
     <h3 style="margin-top:18px">這一關的歷次回合（比較進步）</h3>
     <div class="scroll"><table id="histTable"></table></div>
-    <p class="status small" id="saveMsg" role="status" aria-live="polite"></p>
-    <button class="btn secondary" id="retrySave" type="button" hidden>重新儲存到雲端</button>
     <div class="tipbox">
       <h3>練習建議</h3>
       <p class="small muted">依這一回合的結果，給一句下一步怎麼練的建議。</p>
-      <button class="btn" id="tipBtn" type="button">產生 AI 練習建議</button>
-      <p class="status" id="tipMsg" role="status" aria-live="polite"></p>
       <p id="tipText"></p>
     </div>
     <div class="controls">
@@ -184,21 +162,20 @@
   </section>
 
   <details>
-    <summary>關於這個作品（對照提案六項與 V2.0 新功能）</summary>
-    <p><b>V2.0 新功能：</b>每回合結束會把紀錄存到 Google 試算表，之後可以用練習代號讀回；回合結果可以產生一句 AI 練習建議，AI 無法使用時會改顯示依固定規則產生的預設建議。</p>
+    <summary>關於這個作品（對照提案六項與 V2.0 改進）</summary>
+    <p><b>V2.0 改進：</b>手機上鍵盤只顯示要用的十個鍵；切換分頁或視窗時自動暫停；新字母出現 0.5 秒內按到上一題的字母不算按錯；3 星要求按錯 1 次以內；回合結束會依結果給一句練習建議。</p>
     <p><b>1 教學方式：</b>畫面有鍵盤圖，要按的鍵會亮起；先練左手 ASDF 四個鍵，再擴大到十個鍵；掉落秒數可以調整，第 3 關會逐步加快。</p>
     <p><b>2 檢驗方式：</b>一回合十題，記錄答對、落地、按錯、正確率與平均反應秒數；同一關的歷次回合並排顯示，可以比較有沒有進步。</p>
     <p><b>3 關卡設計：</b>三個關卡與星等。</p>
     <p><b>4 遊戲主題：</b>字母雨。</p>
-    <p><b>暫定的數字（還沒有同學試玩資料）：</b>通過門檻為正確率 70%；星等為完成一回合 1 星、正確率 70% 以上 2 星、90% 以上 3 星；第 3 關每答對 3 題縮短 1 秒、最快 3 秒（這個加速做法取自第三週講義的示範）。這些數字之後要依試玩回饋調整。</p>
-    <p class="small muted">正確率的算法是答對題數除以 10。因為每題不是答對就是落地，所以「落地數越少」和「正確率越高」是同一件事；按錯次數另外計算，不影響正確率。</p>
-    <p class="small muted">紀錄會存在這個瀏覽器；設定雲端網址並輸入代號後，也會存到 Google 試算表。只記代號與練習數字，不收集姓名或其他個人資料。AI 建議由 Google Gemini 產生，僅供參考。</p>
+    <p><b>暫定的數字（還沒有同學試玩資料）：</b>通過門檻為正確率 70%；星等為完成一回合 1 星、正確率 70% 以上 2 星、正確率 90% 以上而且按錯 1 次以內 3 星（按錯的條件是模擬試玩後加上的：原本只看正確率時，模擬的新手和熟手都拿 3 星，分不出程度）；第 3 關每答對 3 題縮短 1 秒、最快 3 秒（這個加速做法取自第三週講義的示範）。這些數字之後要依試玩回饋調整。</p>
+    <p class="small muted">正確率的算法是答對題數除以 10。因為每題不是答對就是落地，所以「落地數越少」和「正確率越高」是同一件事；按錯次數另外計算，不影響正確率，但會影響能不能拿到 3 星。</p>
+    <p class="small muted">紀錄只存在這個瀏覽器，不收集姓名或其他個人資料。</p>
   </details>
 
   <footer>學號 u11517041　楊媛羽　數位科技概論　期末作品</footer>
 </main>
 
-<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -208,6 +185,7 @@
   var PASS = 0.7;          // 通過門檻（暫定）
   var STAR2 = 0.7;         // 2 星門檻（暫定）
   var STAR3 = 0.9;         // 3 星門檻（暫定）
+  var STAR3_WRONG = 1;     // 3 星另外要求：按錯不超過幾次（模擬試玩後加上，暫定）
   var ACCEL_EVERY = 3;     // 第 3 關：每答對幾題縮短 1 秒（取自第三週講義示範）
   var MIN_SEC = 3;         // 最快每字 3 秒
   var BETWEEN_MS = 700;    // 題與題之間的停頓
@@ -524,10 +502,9 @@
     phase = 'idle';
     var acc = correct / TOTAL;
     var avg = reactions.length ? reactions.reduce(function (a, b) { return a + b; }, 0) / reactions.length : null;
-    var stars = acc >= STAR3 ? 3 : (acc >= STAR2 ? 2 : 1);
+    var stars = (acc >= STAR3 && wrong <= STAR3_WRONG) ? 3 : (acc >= STAR2 ? 2 : 1);
     var rec = { level: level.id, ts: Date.now(), correct: correct, landed: landed, wrong: wrong,
                 acc: acc, avg: avg, stars: stars, baseSec: baseSec, missed: missed.slice() };
-    lastRec = rec;
     var all = loadRounds().slice();
     all.push(rec);
     if (all.length > 200) all = all.slice(all.length - 200);
@@ -544,178 +521,24 @@
       '</td><td>' + Math.round(acc * 100) + '%</td><td>' + (avg === null ? '—' : avg.toFixed(2) + ' 秒') + '</td>';
     renderHistory();
     $('nextBtn').hidden = !(level.id < LEVELS.length && unlocked(level.id + 1));
-    $('tipText').textContent = ''; $('tipMsg').textContent = '';
-    $('tipBtn').disabled = false; $('tipBtn').textContent = '產生 AI 練習建議';
+    $('tipText').textContent = defaultTip({ correct: correct, wrong: wrong, missed: missed.slice() });
     show('result');
     $('againBtn').focus();
-    cloudSave(rec);
   }
 
-  // ======== V2.0：雲端紀錄（GAS + Google 試算表）與 AI 練習建議 ========
-  var GAS_URL = String((window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || '').trim();
-  var PLAYER_KEY = 'letterRainPlayer.v1';
-  var memPlayer = '';
   var missed = [];          // 本回合沒接到的字母
-  var lastRec = null;       // 最近一回合
-  var pendingSave = null;   // 雲端儲存失敗、等待重試的紀錄
 
-  function getPlayer() {
-    try { var v = localStorage.getItem(PLAYER_KEY); if (v) return v; } catch (e) {}
-    return memPlayer;
-  }
-  function setPlayer(v) {
-    memPlayer = v;
-    try { localStorage.setItem(PLAYER_KEY, v); } catch (e) {}
-  }
-  function checkPlayer(v) {
-    v = String(v || '').trim();
-    if (!v) return { ok: false, msg: '代號不可空白，請輸入一個匿名代號。' };
-    if (v.length > 20) return { ok: false, msg: '代號最多 20 個字。' };
-    if (/[<>"'`=]/.test(v)) return { ok: false, msg: '代號不能包含 < > " \' ` = 這些符號。' };
-    return { ok: true, value: v };
-  }
-
-  // 呼叫 GAS：逾時、連不上、伺服器回傳錯誤，都轉成看得懂的訊息
-  function callGas(method, params, body, timeoutMs) {
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
-    var url = GAS_URL + (params ? '?' + new URLSearchParams(params).toString() : '');
-    var opt = method === 'POST'
-      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
-      : { method: 'GET' };
-    if (ctrl) opt.signal = ctrl.signal;
-    return fetch(url, opt)
-      .then(function (r) {
-        if (!r.ok) throw new Error('伺服器回應 ' + r.status);
-        return r.json().catch(function () { throw new Error('回應格式錯誤'); });
-      })
-      .then(function (d) {
-        clearTimeout(timer);
-        if (!d || d.ok !== true) throw new Error((d && d.error) || '服務回傳錯誤');
-        return d;
-      })
-      .catch(function (err) {
-        clearTimeout(timer);
-        if (err && err.name === 'AbortError') throw new Error('連線逾時');
-        if (err instanceof TypeError) throw new Error('無法連線到雲端');
-        throw err;
-      });
-  }
-
-  function cloudSave(rec) {
-    var msg = $('saveMsg');
-    $('retrySave').hidden = true;
-    if (!GAS_URL) { msg.textContent = '尚未設定雲端網址，這回合只存在這台電腦。'; return; }
-    var player = getPlayer();
-    if (!player) { msg.textContent = '還沒有練習代號，這回合只存在這台電腦。回到選關設定代號後，之後的回合就會存到雲端。'; return; }
-    msg.textContent = '儲存到雲端中…';
-    var payload = { action: 'save', record: {
-      player: player, level: rec.level, baseSec: rec.baseSec, correct: rec.correct, landed: rec.landed,
-      wrong: rec.wrong, avg: rec.avg === null ? '' : Math.round(rec.avg * 100) / 100, stars: rec.stars, missed: rec.missed } };
-    callGas('POST', null, payload).then(function () {
-      pendingSave = null;
-      msg.textContent = '已存到雲端（代號：' + player + '）。';
-    }).catch(function (err) {
-      pendingSave = rec;
-      msg.textContent = '雲端儲存失敗（' + err.message + '），這回合已先存在這台電腦，可以按下方按鈕重試。';
-      $('retrySave').hidden = false;
-    });
-  }
-
-  function loadCloud() {
-    var msg = $('cloudMsg'), table = $('cloudTable'), btn = $('loadCloud');
-    table.hidden = true;
-    if (!GAS_URL) { msg.textContent = '尚未設定雲端網址，無法讀取雲端紀錄。'; return; }
-    var player = getPlayer();
-    if (!player) { msg.textContent = '請先輸入並使用一個練習代號。'; $('playerInput').focus(); return; }
-    msg.textContent = '讀取中…';
-    btn.disabled = true;
-    callGas('GET', { action: 'list', player: player }).then(function (d) {
-      var list = d.records || [];
-      if (!list.length) { msg.textContent = '雲端還沒有代號「' + player + '」的紀錄。'; return; }
-      msg.textContent = '代號「' + player + '」最近 ' + list.length + ' 筆紀錄（新的在上面）：';
-      table.innerHTML = '';
-      var head = ['時間', '關卡', '起始秒數', '答對', '落地', '按錯', '正確率', '平均反應', '星等', '沒接到'];
-      var tr = document.createElement('tr');
-      head.forEach(function (h) { var th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
-      table.appendChild(tr);
-      list.forEach(function (r) {
-        var t = new Date(r.time);
-        var cells = [
-          isNaN(t) ? String(r.time) : t.toLocaleString('zh-TW', { hour12: false }),
-          '第 ' + r.level + ' 關', r.baseSec, r.correct, r.landed, r.wrong,
-          Math.round(Number(r.acc) * 100) + '%',
-          (r.avg === null || r.avg === '') ? '—' : Number(r.avg).toFixed(2) + ' 秒',
-          starText(Math.max(1, Math.min(3, Number(r.stars) || 1))),
-          r.missed ? String(r.missed).toUpperCase() : '—'
-        ];
-        var row = document.createElement('tr');
-        cells.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; row.appendChild(td); });
-        table.appendChild(row);
-      });
-      table.hidden = false;
-    }).catch(function (err) {
-      msg.textContent = '讀取失敗（' + err.message + '），請稍後再試。';
-    }).then(function () { btn.disabled = false; });
-  }
-
-  // 不用 AI 的預設建議（與 GAS 的 defaultTip_ 相同規則）
+  // 練習建議：依這一回合的結果，用固定規則產生一句建議
   function defaultTip(s) {
     var acc = s.correct / TOTAL;
     var miss = s.missed.length ? '這回合沒接到的字母是 ' + s.missed.join('、').toUpperCase() + '。' : '';
     if (acc < 0.7) return miss + '先把起始秒數調慢 2 秒，看清楚亮起的鍵再按，準確比速度重要。';
     if (s.wrong > 3) return miss + '按錯 ' + s.wrong + ' 次偏多，按之前先確認手指在基準列，再按亮起的鍵。';
     if (acc < 0.9) return miss + '差一點就 3 星了，同樣秒數再練一回合，專心接住沒接到的字母。';
+    if (s.wrong > 1) return '正確率已經夠 3 星，但按錯 ' + s.wrong + ' 次；按錯 1 次以內就是 3 星，按之前先看清楚亮起的鍵。';
     return '表現很好！可以把秒數調快 1 秒，或挑戰下一關。';
   }
 
-  function showTip(text, isAi, note) {
-    $('tipText').innerHTML = '';
-    var tag = document.createElement('span');
-    tag.className = 'tag' + (isAi ? ' ai' : '');
-    tag.textContent = isAi ? 'AI 產生（僅供參考）' : '預設建議';
-    $('tipText').appendChild(tag);
-    $('tipText').appendChild(document.createTextNode(' ' + text));
-    $('tipMsg').textContent = isAi ? '' : (note ? '沒有使用 AI：' + note + '。' : '');
-  }
-
-  function requestTip() {
-    if (!lastRec) return;
-    var btn = $('tipBtn');
-    var stats = { level: lastRec.level, correct: lastRec.correct, landed: lastRec.landed, wrong: lastRec.wrong,
-                  avg: lastRec.avg === null ? '' : Math.round(lastRec.avg * 100) / 100, missed: lastRec.missed };
-    if (!GAS_URL) { showTip(defaultTip(stats), false, '尚未設定雲端網址'); return; }
-    btn.disabled = true;
-    $('tipMsg').textContent = 'AI 思考中…';
-    $('tipText').textContent = '';
-    callGas('POST', null, { action: 'tip', stats: stats }, 20000).then(function (d) {
-      var text = String(d.tip || '').trim();
-      if (!text) throw new Error('沒有收到建議');
-      showTip(text, d.source === 'ai', d.note || 'AI 暫時無法使用');
-    }).catch(function (err) {
-      showTip(defaultTip(stats), false, err.message);
-    }).then(function () {
-      btn.disabled = false;
-      btn.textContent = '再產生一次';
-    });
-  }
-
-  function initCloud() {
-    $('cloudInfo').textContent = GAS_URL
-      ? '每回合結束會自動存到 Google 試算表，換電腦也能用代號讀回。'
-      : '尚未設定雲端網址（config.js），紀錄只存在這台電腦。';
-    $('playerInput').value = getPlayer();
-    $('savePlayer').addEventListener('click', function () {
-      var c = checkPlayer($('playerInput').value);
-      if (!c.ok) { $('playerMsg').textContent = c.msg; $('playerInput').focus(); return; }
-      setPlayer(c.value);
-      $('playerInput').value = c.value;
-      $('playerMsg').textContent = '之後的紀錄會用代號「' + c.value + '」儲存。';
-    });
-    $('loadCloud').addEventListener('click', loadCloud);
-    $('tipBtn').addEventListener('click', requestTip);
-    $('retrySave').addEventListener('click', function () { if (pendingSave) cloudSave(pendingSave); });
-  }
 
   function renderHistory() {
     var rows = loadRounds().filter(function (r) { return r.level === level.id; });
@@ -747,13 +570,12 @@
   $('unlockAll').addEventListener('click', function () { setUnlockAll(true); renderMenu(); });
   var clearArmed = false;
   $('clearData').addEventListener('click', function () {
-    if (!clearArmed) { clearArmed = true; $('clearData').textContent = '再按一次確認清除（雲端紀錄不受影響）'; return; }
+    if (!clearArmed) { clearArmed = true; $('clearData').textContent = '再按一次確認清除'; return; }
     clearArmed = false;
     $('clearData').textContent = '清除這台電腦的紀錄';
     saveRounds([]); setUnlockAll(false); renderMenu();
   });
 
-  initCloud();
   renderMenu();
   show('menu');
 })();
