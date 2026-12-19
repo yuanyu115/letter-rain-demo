@@ -322,6 +322,9 @@
   var target = '', lastTarget = '';
   var drop = null, qStart = 0, dur = 12, betweenUntil = 0, pausedAt = 0;
   var rafId = 0;
+  var startedAt = 0;      // 本回合按下開始的時間
+  var prevTarget = '';    // 上一題的字母（剛落地或剛接住）
+  var GRACE_MS = 500;     // 新字母出現後 0.5 秒內，按到上一題的字母不算按錯
 
   function setStatus(t) { $('status').textContent = t; }
   function updateHud() {
@@ -333,7 +336,7 @@
   }
   function show(id) { ['menu', 'game', 'result'].forEach(function (s) { $(s).hidden = (s !== id); }); }
 
-  function openLevel(id) {
+  function openLevel(id, keepSec) {
     level = LEVELS.filter(function (l) { return l.id === id; })[0];
     stopLoop();
     clearDrop();
@@ -343,12 +346,12 @@
     lightKey('');
     var sp = $('speed');
     sp.disabled = false;
-    sp.value = level.base;
-    $('speedVal').textContent = level.base;
+    sp.value = keepSec || level.base;
+    $('speedVal').textContent = sp.value;
     $('startBtn').hidden = false;
     $('pauseBtn').hidden = true;
     qIndex = 0; correct = 0; landed = 0; wrong = 0; reactions = [];
-    dur = level.base;
+    dur = Number(sp.value);
     updateHud();
     $('skyOverlay').textContent = '按「開始本回合」，字母就會開始落下';
     setStatus('');
@@ -365,6 +368,7 @@
   function startRound() {
     if (phase !== 'ready') return;
     baseSec = Number($('speed').value);
+    startedAt = performance.now();
     $('speed').disabled = true;
     $('startBtn').hidden = true;
     $('pauseBtn').hidden = false;
@@ -391,6 +395,7 @@
     var pool = level.keys.split('');
     var ch;
     do { ch = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && ch === lastTarget);
+    prevTarget = lastTarget;
     lastTarget = ch;
     target = ch;
     dur = currentDuration();
@@ -450,6 +455,9 @@
       lightKey('');
       phase = 'between';
       betweenUntil = now + BETWEEN_MS;
+    } else if (ch === prevTarget && performance.now() - qStart < GRACE_MS) {
+      // 上一題落地後才按下去的慢一拍按鍵：不算按錯，只提醒
+      setStatus('上一題是 ' + ch.toUpperCase() + '，現在要接 ' + target.toUpperCase());
     } else {
       wrong++;
       if (keyEls[ch]) {
@@ -477,7 +485,26 @@
     handleKey(ch);
   });
 
+  function pauseGame(msg) {
+    if (phase !== 'playing' && phase !== 'between') return;
+    prevPhase = phase;
+    pausedAt = performance.now();
+    phase = 'paused';
+    $('pauseBtn').textContent = '繼續';
+    $('skyOverlay').textContent = msg || '已暫停';
+    setStatus(msg || '已暫停');
+  }
+
+  // 切換分頁或視窗時自動暫停，避免字母在看不到的時候落地
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseGame('離開了畫面，已自動暫停，按「繼續」再玩');
+  });
+  window.addEventListener('blur', function () {
+    pauseGame('離開了畫面，已自動暫停，按「繼續」再玩');
+  });
+
   $('pauseBtn').addEventListener('click', function () {
+    if (phase !== 'paused' && performance.now() - startedAt < 500) return;   // 剛開始的誤觸
     if (phase === 'paused') {
       var d = performance.now() - pausedAt;
       qStart += d; betweenUntil += d;
@@ -485,13 +512,8 @@
       $('pauseBtn').textContent = '暫停';
       $('skyOverlay').textContent = '';
       setStatus('繼續');
-    } else if (phase === 'playing' || phase === 'between') {
-      prevPhase = phase;
-      pausedAt = performance.now();
-      phase = 'paused';
-      $('pauseBtn').textContent = '繼續';
-      $('skyOverlay').textContent = '已暫停';
-      setStatus('已暫停');
+    } else {
+      pauseGame();
     }
   });
 
@@ -720,7 +742,7 @@
   }
   $('backBtn').addEventListener('click', function () { stopLoop(); clearDrop(); phase = 'idle'; backToMenu(); });
   $('menuBtn').addEventListener('click', backToMenu);
-  $('againBtn').addEventListener('click', function () { openLevel(level.id); });
+  $('againBtn').addEventListener('click', function () { openLevel(level.id, baseSec); });
   $('nextBtn').addEventListener('click', function () { openLevel(level.id + 1); });
   $('unlockAll').addEventListener('click', function () { setUnlockAll(true); renderMenu(); });
   var clearArmed = false;
