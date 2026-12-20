@@ -394,55 +394,148 @@ button {
   text-shadow: 0 2px 5px #687da566;
 }
 
-/* 掉落的字母 */
+
+/* ===== 夢幻玻璃水滴字母 ===== */
+
 .drop {
   position: absolute;
   top: 0;
-  width: 65px;
-  height: 65px;
-  margin-left: -32px;
+  width: 62px;
+  height: 76px;
+  margin-left: -31px;
+
   display: grid;
   place-items: center;
-  border-radius: 22px;
-  background: linear-gradient(145deg,#ffffff,#dce8ff);
-  color: #6886bd;
-  font-size: 34px;
+
+  /* 水滴外型 */
+  border-radius: 52% 48% 48% 48% / 62% 62% 38% 38%;
+
+  /* 透明玻璃漸層 */
+  background:
+    radial-gradient(
+      ellipse at 28% 20%,
+      rgba(255,255,255,.98) 0%,
+      rgba(255,255,255,.55) 12%,
+      transparent 28%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.85),
+      rgba(190,222,255,.65) 45%,
+      rgba(119,166,225,.85)
+    );
+
+  border: 2px solid rgba(255,255,255,.85);
+
+  /* 水滴立體陰影 */
+  box-shadow:
+    inset 5px 5px 10px rgba(255,255,255,.8),
+    inset -5px -8px 12px rgba(91,139,207,.22),
+    0 7px 12px rgba(70,110,170,.22),
+    0 2px 0 rgba(255,255,255,.7);
+
+  color: #5879ad;
+  font-size: 32px;
   font-weight: 900;
   text-transform: uppercase;
-  box-shadow: 0 7px 0 #9aadd0, 0 9px 18px #617ca633;
+
+  text-shadow: 0 1px 2px rgba(255,255,255,.8);
+
   will-change: transform;
 }
 
+/* 水滴頂端高光 */
+.drop::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  width: 13px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  filter: blur(2px);
+  transform: rotate(25deg);
+  pointer-events: none;
+}
+
+/* 水滴細小反光 */
+.drop::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  right: 12px;
+  width: 5px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.7);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+/* 接住字母的效果 */
 .drop.caught {
   animation: pop .3s ease-out forwards;
 }
 
+/* 單字模式 */
 .drop.word {
   display: flex;
   align-items: center;
   justify-content: center;
+
   white-space: nowrap;
   width: auto;
-  min-width: 64px;
-  height: 56px;
-  padding: 0 18px;
+  min-width: 90px;
+  height: 65px;
+  padding: 0 23px;
   margin-left: 0;
-  transform-origin: center;
-  border-radius: 28px;
-  font-size: 27px;
+
+  border-radius: 45% 45% 48% 48% / 55% 55% 45% 45%;
+
+  font-size: 25px;
   letter-spacing: 2px;
   text-transform: lowercase;
+
   translate: -50% 0;
 }
 
 .drop.word .done {
-  color: #d89ab6;
+  color: #d18eaf;
 }
 
+/* 答錯時的粉色水滴 */
 .drop.splash {
-  background: linear-gradient(145deg,#f5c7d4,#e69bad);
-  color: white;
-  box-shadow: 0 6px 0 #ca839b;
+  background:
+    radial-gradient(
+      ellipse at 28% 20%,
+      rgba(255,255,255,.95),
+      transparent 30%
+    ),
+    linear-gradient(
+      145deg,
+      #ffe0ec,
+      #edb2ce 60%,
+      #d98eaf
+    );
+
+  color: #a65f83;
+
+  box-shadow:
+    inset 5px 5px 10px rgba(255,255,255,.7),
+    0 7px 12px rgba(185,113,151,.2);
+}
+
+/* 接住時的小水花 */
+.float {
+  position: absolute;
+  color: #fff7dc;
+  font-size: 24px;
+  font-weight: 900;
+  text-shadow: 0 2px 5px #7182a8;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: rise .8s ease-out forwards;
 }
 
 .float {
